@@ -1,0 +1,36 @@
+24 partidas, 5790 mortes
+Mortes pelo mapa (lava, queda...): 337 (6%)
+
+Causas de morte:
+  Lança-foguete       1733  29.9%
+  Escopeta            1072  18.5%
+  Metralhadora         997  17.2%
+  Lança-granada        473   8.2%
+  Railgun              440   7.6%
+  Plasma               395   6.8%
+  Lava                 314   5.4%
+  Raio                 273   4.7%
+  Telefrag              70   1.2%
+  Queda                 14   0.2%
+  Afogado                7   0.1%
+  Abismo                 2   0.0%
+
+Lava por mapa:
+  aggressor   0.0% de 830 mortes
+  oa_dm1      0.3% de 704 mortes
+  oa_dm2      1.4% de 809 mortes
+  oa_dm3      0.0% de 417 mortes
+  oa_dm4     30.7% de 982 mortes
+  oa_dm5      0.0% de 847 mortes
+  oa_dm6      0.0% de 678 mortes
+  oa_dm7      0.0% de 523 mortes
+
+Placar dos bots (frags / mortes / mortes na lava):
+  Grism     1042 /  907 /  53
+  Sarge     1027 /  924 /  56
+  Major      908 /  966 /  54
+  Kyonshi    841 /  971 /  50
+  Gargoyle   754 / 1024 /  48
+  Angelyss   751 /  998 /  53
+
+Graficos: causas.png, lava_por_mapa.png
