@@ -2,7 +2,7 @@
 
 **Formato:** longo, cerca de 10 a 11 minutos, narração em PT-BR (ElevenLabs), sem rosto.
 **Público:** quem joga ou jogou arena shooter e programadores curiosos.
-**Contagem:** cerca de 1.450 palavras de narração.
+**Contagem:** cerca de 1.360 palavras de narração (cerca de 9 a 10 minutos).
 
 **Opções de título** (até 60 caracteres):
 1. Coloquei bots pra lutar 4 horas. O maior assassino é a lava
