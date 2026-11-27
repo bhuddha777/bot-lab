@@ -43,9 +43,18 @@ nada. Num teste com `timescale 20`, 95% das mortes foram na lava. A correção �
 subir `sv_fps` na mesma proporção (`20 x timescale`). Com isso, a proporção de
 mortes bate com a de uma partida em velocidade normal.
 
+## Investigação: por que a lava?
+
+Veja [INVESTIGACAO_LAVA.md](INVESTIGACAO_LAVA.md): engine instrumentada, rastros de
+725 mortes na lava e uma hipótese testada (e derrubada) com teste A/B.
+
+![entradas](lava_entradas.png)
+
 ## Arquivos
 
 - `run_sims.sh` roda as partidas e grava um `games.log` por partida
 - `analyze.py` lê os logs, imprime as estatísticas e desenha os gráficos
+- `lava_why.py` analisa os rastros gravados pela engine instrumentada
+- `engine/ioq3-tracelog.patch` patch no ioquake3 que grava os rastros (`+set sv_tracelog`)
 
 Licença: MIT.
