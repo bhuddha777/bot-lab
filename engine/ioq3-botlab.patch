@@ -1,0 +1,170 @@
+diff --git a/code/botlib/be_ai_move.c b/code/botlib/be_ai_move.c
+index 814089f..11d5be0 100644
+--- a/code/botlib/be_ai_move.c
++++ b/code/botlib/be_ai_move.c
+@@ -90,6 +90,7 @@ typedef struct bot_movestate_s
+ #define AVOIDREACH_TIME			6		//avoid links for 6 seconds after use
+ #define AVOIDREACH_TRIES		4
+ //prediction times
++#define JUMPLOG(ms,tag) botimport.Print(PRT_MESSAGE, "JUMPLOG %s %d %.0f %.0f %.0f %.0f\n", tag, (ms)->client, AAS_Time()*1000, (ms)->origin[0], (ms)->origin[1], (ms)->origin[2])
+ #define PREDICTIONTIME_JUMP	3		//in seconds
+ #define PREDICTIONTIME_MOVE	2		//in seconds
+ //weapon indexes for weapon jumping
+@@ -1081,7 +1082,7 @@ int BotCheckBarrierJump(bot_movestate_t *ms, vec3_t dir, float speed)
+ 	//if less than the maximum step height
+ 	if (trace.endpos[2] - ms->origin[2] < sv_maxstep->value) return qfalse;
+ 	//
+-	EA_Jump(ms->client);
++	{JUMPLOG(ms,"BarrierCheck"); EA_Jump(ms->client);}
+ 	EA_Move(ms->client, hordir, speed);
+ 	ms->moveflags |= MFL_BARRIERJUMP;
+ 	//there is a barrier
+@@ -1114,6 +1115,7 @@ int BotWalkInDirection(bot_movestate_t *ms, vec3_t dir, float speed, int type)
+ 	int presencetype, maxframes, cmdframes, stopevent;
+ 	aas_clientmove_t move;
+ 	float dist;
++	int pediu_pulo = 0;
+ 
+ 	if (AAS_OnGround(ms->origin, ms->presencetype, ms->entitynum)) ms->moveflags |= MFL_ONGROUND;
+ 	//if the bot is on the ground
+@@ -1131,6 +1133,7 @@ int BotWalkInDirection(bot_movestate_t *ms, vec3_t dir, float speed, int type)
+ 		hordir[1] = dir[1];
+ 		hordir[2] = 0;
+ 		VectorNormalize(hordir);
++		pediu_pulo = (type & MOVE_JUMP) != 0;
+ 		//if the bot is not supposed to jump
+ 		if (!(type & MOVE_JUMP))
+ 		{
+@@ -1146,14 +1149,14 @@ int BotWalkInDirection(bot_movestate_t *ms, vec3_t dir, float speed, int type)
+ 			//botimport.Print(PRT_MESSAGE, "trying jump\n");
+ 			cmdmove[2] = 400;
+ 			maxframes = PREDICTIONTIME_JUMP / 0.1;
+-			cmdframes = 1;
++			cmdframes = maxframes; /* bot-lab: o bot real segura a direcao durante o pulo todo */
+ 			stopevent = SE_HITGROUND|SE_HITGROUNDDAMAGE|
+ 						SE_ENTERWATER|SE_ENTERSLIME|SE_ENTERLAVA;
+ 		} //end if
+ 		else
+ 		{
+-			maxframes = 2;
+-			cmdframes = 2;
++			maxframes = 6; /* bot-lab: 0,2 s nao basta pra ver a lava 70 unidades abaixo */
++			cmdframes = 6;
+ 			stopevent = SE_HITGROUNDDAMAGE|
+ 						SE_ENTERWATER|SE_ENTERSLIME|SE_ENTERLAVA;
+ 		} //end else
+@@ -1199,7 +1202,7 @@ int BotWalkInDirection(bot_movestate_t *ms, vec3_t dir, float speed, int type)
+ 		//the bot is blocked by something
+ 		if (VectorLength(tmpdir) < speed * ms->thinktime * 0.5) return qfalse;
+ 		//perform the movement
+-		if (type & MOVE_JUMP) EA_Jump(ms->client);
++		if (type & MOVE_JUMP) {JUMPLOG(ms, pediu_pulo ? "WalkDirJump" : "GapJump"); EA_Jump(ms->client);}
+ 		if (type & MOVE_CROUCH) EA_Crouch(ms->client);
+ 		EA_Move(ms->client, hordir, speed);
+ 		//movement was succesfull
+@@ -1459,7 +1462,7 @@ bot_moveresult_t BotTravel_BarrierJump(bot_movestate_t *ms, aas_reachability_t *
+ 	//if pretty close to the barrier
+ 	if (dist < 9)
+ 	{
+-		EA_Jump(ms->client);
++		{JUMPLOG(ms,"TravelBarrierJump"); EA_Jump(ms->client);}
+ 	} //end if
+ 	else
+ 	{
+@@ -1760,7 +1763,7 @@ bot_moveresult_t BotTravel_Jump(bot_movestate_t *ms, aas_reachability_t *reach)
+ 		hordir[1] = reach->end[1] - ms->origin[1];
+ 		VectorNormalize(hordir);
+ 		//elemantary action jump
+-		EA_Jump(ms->client);
++		{JUMPLOG(ms,"TravelJump"); EA_Jump(ms->client);}
+ 		//
+ 		ms->jumpreach = ms->lastreachnum;
+ 		speed = 600;
+@@ -1828,8 +1831,8 @@ bot_moveresult_t BotTravel_Jump(bot_movestate_t *ms, aas_reachability_t *reach)
+ 		hordir[2] = 0;
+ 		VectorNormalize(hordir);
+ 		//elemantary action jump
+-		if (dist1 < 24) EA_Jump(ms->client);
+-		else if (dist1 < 32) EA_DelayedJump(ms->client);
++		if (dist1 < 24) {JUMPLOG(ms,"TravelJump"); EA_Jump(ms->client);}
++		else if (dist1 < 32) {JUMPLOG(ms,"TravelJump"); EA_DelayedJump(ms->client);}
+ 		EA_Move(ms->client, hordir, 600);
+ 		//
+ 		ms->jumpreach = ms->lastreachnum;
+@@ -1894,8 +1897,8 @@ bot_moveresult_t BotTravel_Jump(bot_movestate_t *ms, aas_reachability_t *reach)
+ 		hordir[2] = 0;
+ 		VectorNormalize(hordir);
+ 		//elemantary action jump
+-		if (dist1 < 24) EA_Jump(ms->client);
+-		else if (dist1 < 32) EA_DelayedJump(ms->client);
++		if (dist1 < 24) {JUMPLOG(ms,"TravelJump"); EA_Jump(ms->client);}
++		else if (dist1 < 32) {JUMPLOG(ms,"TravelJump"); EA_DelayedJump(ms->client);}
+ 		EA_Move(ms->client, hordir, 600);
+ 		//
+ 		ms->jumpreach = ms->lastreachnum;
+@@ -2726,7 +2729,7 @@ bot_moveresult_t BotTravel_RocketJump(bot_movestate_t *ms, aas_reachability_t *r
+ 		hordir[2] = 0;
+ 		VectorNormalize(hordir);
+ 		//elemantary action jump
+-		EA_Jump(ms->client);
++		{JUMPLOG(ms,"RocketJump"); EA_Jump(ms->client);}
+ 		EA_Attack(ms->client);
+ 		EA_Move(ms->client, hordir, 800);
+ 		//
+@@ -2786,7 +2789,7 @@ bot_moveresult_t BotTravel_BFGJump(bot_movestate_t *ms, aas_reachability_t *reac
+ 		hordir[2] = 0;
+ 		VectorNormalize(hordir);
+ 		//elemantary action jump
+-		EA_Jump(ms->client);
++		{JUMPLOG(ms,"BFGJump"); EA_Jump(ms->client);}
+ 		EA_Attack(ms->client);
+ 		EA_Move(ms->client, hordir, 800);
+ 		//
+diff --git a/code/server/sv_main.c b/code/server/sv_main.c
+index 88435bf..33fdb39 100644
+--- a/code/server/sv_main.c
++++ b/code/server/sv_main.c
+@@ -1052,6 +1052,35 @@ Player movement occurs as a result of packet events, which
+ happen before SV_Frame is called
+ ==================
+ */
++
++/* bot-lab: grava estado de cada jogador a cada 50 ms de jogo (cvar sv_tracelog = caminho do arquivo) */
++#include <stdio.h>
++static int SV_FeetInLava( const vec3_t o ) {
++	vec3_t p; VectorCopy( o, p ); p[2] -= 23; /* sola do pe: mins z = -24 */
++	return ( SV_PointContents( p, -1 ) & CONTENTS_LAVA ) ? 1 : 0;
++}
++static void SV_TraceLog( void ) {
++	static FILE *f = NULL;
++	static cvar_t *path = NULL;
++	int i;
++	if ( !path ) path = Cvar_Get( "sv_tracelog", "", 0 );
++	if ( !path->string[0] || sv.time % 50 ) return;
++	if ( !f ) { f = fopen( path->string, "w" ); if ( !f ) return;
++		fprintf( f, "t cl health x y z vx vy vz lava ground name\n" ); }
++	for ( i = 0; i < sv_maxclients->integer; i++ ) {
++		playerState_t *ps;
++		if ( svs.clients[i].state != CS_ACTIVE ) continue;
++		ps = SV_GameClientNum( i );
++		if ( ps->persistant[PERS_TEAM] == TEAM_SPECTATOR ) continue;
++		fprintf( f, "%d %d %d %.0f %.0f %.0f %.0f %.0f %.0f %d %d %s\n", sv.time, i,
++			ps->stats[STAT_HEALTH], ps->origin[0], ps->origin[1], ps->origin[2],
++			ps->velocity[0], ps->velocity[1], ps->velocity[2],
++			SV_FeetInLava( ps->origin ),
++			ps->groundEntityNum != ENTITYNUM_NONE, svs.clients[i].name );
++	}
++	fflush( f );
++}
++
+ void SV_Frame( int msec ) {
+ 	int		frameMsec;
+ 	int		startTime;
+@@ -1147,6 +1176,7 @@ void SV_Frame( int msec ) {
+ 
+ 		// let everything in the world think and move
+ 		VM_Call (gvm, GAME_RUN_FRAME, sv.time);
++		SV_TraceLog();
+ 	}
+ 
+ 	if ( com_speeds->integer ) {

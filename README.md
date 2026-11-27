@@ -46,7 +46,7 @@ mortes bate com a de uma partida em velocidade normal.
 ## Investigação: por que a lava?
 
 Veja [INVESTIGACAO_LAVA.md](INVESTIGACAO_LAVA.md): engine instrumentada, rastros de
-725 mortes na lava e uma hipótese testada (e derrubada) com teste A/B.
+725 mortes na lava, duas hipóteses testadas com A/B e o bug encontrado no código da IA.
 
 ![entradas](lava_entradas.png)
 
@@ -55,6 +55,8 @@ Veja [INVESTIGACAO_LAVA.md](INVESTIGACAO_LAVA.md): engine instrumentada, rastros
 - `run_sims.sh` roda as partidas e grava um `games.log` por partida
 - `analyze.py` lê os logs, imprime as estatísticas e desenha os gráficos
 - `lava_why.py` analisa os rastros gravados pela engine instrumentada
-- `engine/ioq3-tracelog.patch` patch no ioquake3 que grava os rastros (`+set sv_tracelog`)
+- `lava_falls.py` classifica cada queda: explosão, pulo ou saiu andando
+- `lava_jumps.py` descobre qual linha da IA mandou o bot pular
+- `engine/ioq3-botlab.patch` patch no ioquake3: rastros (`+set sv_tracelog`), log de pulos e a correção da previsão de queda
 
 Licença: MIT.
