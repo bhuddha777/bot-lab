@@ -85,7 +85,7 @@ def cena17(saida):
             t = queda * i / n
             def p3(t=t):
                 previsao(0.2, VERDE); x, y = trajeto(t); bot(ax, x, max(y, -10), AZUL if y > 0 else LAVA)
-                titulo(f"...mas a queda real leva 0,42 s      t = {t:.2f} s".replace(".", ","))
+                titulo("...mas a queda real leva 0,42 s      t = " + f"{t:.2f}".replace(".", ",") + " s")
             quadro(p3, 1)
         quadro(lambda: (previsao(0.2, VERDE), bot(ax, trajeto(queda)[0], -10, LAVA),
                         titulo("0,2 s  <  0,42 s: ele nunca vê a lava", VERMELHO)), 75)
