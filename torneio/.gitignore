@@ -2,3 +2,6 @@ duelos/
 ordem/
 duelos_*/
 torneio.log
+ordem_reversa/
+resultado.txt
+__pycache__/
