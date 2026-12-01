@@ -73,18 +73,24 @@ def main(pasta, botfiles):
     v = collections.Counter(); e = collections.Counter(); jogos = collections.Counter()
     frags = collections.Counter(); h2h = collections.defaultdict(lambda: [0, 0])
     por_mapa = collections.defaultdict(collections.Counter)
+    primeiro = [0, 0]  # [vitórias de quem entrou primeiro (cliente 0), duelos decididos]
     for mapa, a, b, pa, pb in duelos:
+        if pa != pb:
+            primeiro[0] += pa > pb; primeiro[1] += 1
         jogos[a] += 1; jogos[b] += 1; frags[a] += pa; frags[b] += pb
+        par = tuple(sorted((a, b)))  # as duas ordens do mesmo par contam juntas
         if pa == pb:
-            e[a] += 1; e[b] += 1; h2h[(a, b)][0] += .5; h2h[(a, b)][1] += .5
+            e[a] += 1; e[b] += 1; h2h[par][0] += .5; h2h[par][1] += .5
             continue
         w, l = (a, b) if pa > pb else (b, a)
         v[w] += 1; por_mapa[mapa][w] += 1
-        h2h[(a, b)][0 if w == a else 1] += 1
+        h2h[par][0 if w == par[0] else 1] += 1
     pct = {x: (v[x] + .5 * e[x]) / jogos[x] for x in bots}
     rank = sorted(bots, key=lambda x: -pct[x])
 
-    print(f"{len(duelos)} duelos válidos, {len(bots)} bots, empates: {sum(e.values()) // 2}\n")
+    print(f"{len(duelos)} duelos válidos, {len(bots)} bots, empates: {sum(e.values()) // 2}")
+    print(f"Quem entrou primeiro (cliente 0) venceu {primeiro[0]} de {primeiro[1]} "
+          f"= {primeiro[0] / primeiro[1]:.0%}\n")
     print(" #  bot         vitórias  derrotas  empates  aproveitamento  frags/duelo")
     for i, x in enumerate(rank, 1):
         d = jogos[x] - v[x] - e[x]
@@ -143,7 +149,7 @@ def main(pasta, botfiles):
         for j, b in enumerate(rank):
             if a == b:
                 continue
-            k = (a, b) if (a, b) in h2h else (b, a)
+            k = tuple(sorted((a, b)))
             va, vb = h2h[k] if k == (a, b) else h2h[k][::-1]
             mat[i][j] = va / (va + vb) if va + vb else float("nan")
     im = ax.imshow(mat, cmap="RdBu", vmin=0, vmax=1)

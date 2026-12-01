@@ -1,0 +1,32 @@
+diff --git a/code/server/sv_bot.c b/code/server/sv_bot.c
+index 44d283d..f823d5a 100644
+--- a/code/server/sv_bot.c
++++ b/code/server/sv_bot.c
+@@ -48,7 +48,19 @@ int SV_BotAllocateClient(void) {
+ 	int			i;
+ 	client_t	*cl;
+ 
++	static cvar_t *reverso = NULL;
++	if ( !reverso ) reverso = Cvar_Get( "sv_botSlotsReverse", "0", 0 );
++
+ 	// find a client slot
++	if ( reverso->integer ) {
++		/* bot-lab: distribui as vagas de tras pra frente, pra separar
++		   "ordem de entrada" de "numero do cliente" */
++		for ( i = sv_maxclients->integer - 1; i >= 0; i-- ) {
++			if ( svs.clients[i].state == CS_FREE ) break;
++		}
++		if ( i < 0 ) return -1;
++		cl = &svs.clients[i];
++	} else {
+ 	for ( i = 0, cl = svs.clients; i < sv_maxclients->integer; i++, cl++ ) {
+ 		if ( cl->state == CS_FREE ) {
+ 			break;
+@@ -58,6 +70,7 @@ int SV_BotAllocateClient(void) {
+ 	if ( i == sv_maxclients->integer ) {
+ 		return -1;
+ 	}
++	}
+ 
+ 	cl->gentity = SV_GentityNum( i );
+ 	cl->gentity->s.number = i;

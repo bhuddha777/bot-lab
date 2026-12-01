@@ -48,7 +48,10 @@ EOF
 port=27960; n=0
 for map in "${MAPS[@]}"; do
   for ((i = 0; i < ${#BOTS[@]}; i++)); do
-    for ((j = i + 1; j < ${#BOTS[@]}; j++)); do
+    for ((j = 0; j < ${#BOTS[@]}; j++)); do
+      [ "$i" -eq "$j" ] && continue
+      # cada par joga duas vezes, uma com cada bot entrando primeiro (cliente 0):
+      # quem tem o número de cliente menor vence ~65% (ver teste_ordem.sh)
       duelo "$map" "${BOTS[$i]}" "${BOTS[$j]}" $((port + n % 200)) &
       n=$((n + 1))
       while [ "$(jobs -rp | wc -l)" -ge "$PARALLEL" ]; do wait -n; done
