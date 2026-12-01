@@ -141,7 +141,47 @@ def cena07(saida):
     plt.close(fig)
 
 
-if __name__ == "__main__":
+def cena_ordem(saida):
+    """Vídeo 02: dentro de um quadro do servidor, o cliente 0 age antes do cliente 1."""
+    fig, ax = figura()
+    w = FFMpegWriter(fps=FPS, bitrate=6000)
+    passos = [
+        (0, "Um quadro do servidor (50 ms de jogo)", None),
+        (45, "1. Cliente 0 pensa: inimigo na mira", AZUL),
+        (95, "2. Cliente 0 atira: escopeta, acerto instantâneo", AZUL),
+        (150, "3. O tiro decisivo zera a vida do cliente 1", VERMELHO),
+        (205, "4. Só agora o cliente 1 pensa... e já está morto", VERMELHO),
+        (270, "Mesmo cérebro, mesma mira: decide quem é processado primeiro", VERDE),
+    ]
+    total = 360
+    with w.saving(fig, saida, dpi=100):
+        for f in range(total):
+            ax.clear(); ax.set_xlim(-260, 300); ax.set_ylim(-60, 255)
+            ax.set_aspect("equal"); ax.axis("off")
+            # os dois bots, frente a frente
+            vivo1 = f < 150
+            ax.add_patch(Rectangle((-200, 20), 40, 80, color=AZUL))
+            ax.text(-180, 0, "cliente 0", color=TEXTO, ha="center", fontsize=16)
+            ax.add_patch(Rectangle((200, 20), 40, 80, color=AZUL if vivo1 else LAVA))
+            ax.text(220, 0, "cliente 1", color=TEXTO, ha="center", fontsize=16)
+            if 95 <= f < 150:
+                ax.plot([-155, 195], [70, 70], color="#ffd43b", lw=4)
+            if f >= 150:
+                ax.text(220, 110, "0 de vida", color=VERMELHO, ha="center", fontsize=16)
+            # a lista de passos aparecendo
+            y = 235
+            for ini, txt, cor in passos:
+                if f >= ini:
+                    ax.text(20, y, txt, color=cor or TEXTO, ha="center",
+                            fontsize=26 if cor is None else 19)
+                y -= 26 if cor is None else 22
+            w.grab_frame()
+    plt.close(fig)
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "v02":
+    cena_ordem(f"{sys.argv[1]}/v02_ordem.mp4")
+elif __name__ == "__main__":
     pasta = sys.argv[1] if len(sys.argv) > 1 else "."
     cena17(f"{pasta}/cena17_ponto_cego.mp4")
     cena07(f"{pasta}/cena07_timescale.mp4")
