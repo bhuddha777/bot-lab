@@ -1,0 +1,268 @@
+1
+00:00:00,000 --> 00:00:04,885
+Eu coloquei os vinte e quatro bots do OpenArena pra duelar. Todos contra todos.
+
+2
+00:00:05,185 --> 00:00:07,447
+Oitocentos e vinte e oito duelos.
+
+3
+00:00:07,747 --> 00:00:10,776
+E o ranking saiu limpinho... e completamente falso.
+
+4
+00:00:11,776 --> 00:00:16,021
+Grism, Gargoyle, Kyonshi e Major no topo. Parecia uma hierarquia clara.
+
+5
+00:00:16,321 --> 00:00:18,497
+Até eu reparar num detalhe esquisito:
+
+6
+00:00:18,797 --> 00:00:22,488
+o ranking era quase a mesma ordem da lista de bots no meu script.
+
+7
+00:00:23,488 --> 00:00:28,757
+O bot que entrava primeiro no servidor venceu setenta e cinco por cento dos duelos.
+
+8
+00:00:29,057 --> 00:00:32,300
+Não era o melhor bot que ganhava. Era o primeiro da fila.
+
+9
+00:00:32,600 --> 00:00:36,611
+E pra entender por quê, eu tive que descer até o loop principal da engine.
+
+10
+00:00:37,611 --> 00:00:39,680
+Primeiro, como o torneio funciona.
+
+11
+00:00:39,980 --> 00:00:46,615
+Cada duelo é um servidor do Quake 3 rodando sem tela, com dois bots no nível quatro, por cinco minutos de jogo.
+
+12
+00:00:46,915 --> 00:00:53,272
+Três mapas, escolhidos a dedo: sem lava e sem abismo, por causa do que a gente descobriu no último vídeo.
+
+13
+00:00:53,572 --> 00:00:58,201
+Tudo acelerado dez vezes, com a correção que mantém os bots enxergando direito.
+
+14
+00:00:58,501 --> 00:01:00,955
+Dezesseis duelos rodando ao mesmo tempo.
+
+15
+00:01:01,955 --> 00:01:04,728
+E o jogo tinha um controle perfeito escondido.
+
+16
+00:01:05,028 --> 00:01:10,148
+Quatro pares de bots usam exatamente o mesmo arquivo de cérebro. Só muda a aparência.
+
+17
+00:01:10,448 --> 00:01:14,693
+Olha aqui: quando a Sorceress entra no jogo, ela carrega o cérebro do Major.
+
+18
+00:01:14,993 --> 00:01:19,303
+Mesma mira, mesma personalidade, mesmas armas favoritas. São gêmeos.
+
+19
+00:01:20,303 --> 00:01:23,481
+Então eu coloquei os gêmeos pra duelar oitenta vezes.
+
+20
+00:01:23,781 --> 00:01:28,411
+Quarenta com o Major entrando primeiro, quarenta com a Sorceress entrando primeiro.
+
+21
+00:01:28,711 --> 00:01:32,401
+Com o Major na frente, ele venceu vinte e quatro de quarenta.
+
+22
+00:01:32,701 --> 00:01:35,923
+Com a Sorceress na frente, ela venceu vinte e oito.
+
+23
+00:01:36,223 --> 00:01:40,852
+Mesmo cérebro. Quem entra primeiro vence sessenta e cinco por cento das vezes.
+
+24
+00:01:41,852 --> 00:01:46,716
+Primeira suspeita: quem entra primeiro nasce num lugar melhor e pega as armas antes.
+
+25
+00:01:47,016 --> 00:01:49,853
+Eu contei cada item recolhido em cada duelo.
+
+26
+00:01:50,153 --> 00:01:54,804
+Lança-foguete, railgun, mega vida: tudo dividido praticamente meio a meio.
+
+27
+00:01:55,104 --> 00:01:56,960
+Não era o ponto de nascimento.
+
+28
+00:01:57,960 --> 00:02:01,480
+Então eu separei os abates por arma, e apareceu um padrão.
+
+29
+00:02:01,780 --> 00:02:05,513
+Nas armas de acerto instantâneo, como raio, escopeta e railgun,
+
+30
+00:02:05,813 --> 00:02:11,019
+quem entrou primeiro faz entre sessenta e um e sessenta e cinco por cento dos abates.
+
+31
+00:02:11,319 --> 00:02:16,097
+Nos projéteis lentos, a vantagem quase some: lança-granada, cinquenta e dois.
+
+32
+00:02:16,397 --> 00:02:19,021
+A vantagem está no momento exato do tiro.
+
+33
+00:02:20,021 --> 00:02:24,672
+E está aqui. Esse é o trecho do código de jogo do Quake 3 que faz os bots agirem.
+
+34
+00:02:24,972 --> 00:02:30,369
+A cada quadro, um laço passa pelos bots em ordem: cliente zero, cliente um, cliente dois.
+
+35
+00:02:30,669 --> 00:02:36,237
+E cada comando é executado na hora: o bot se move e atira antes do próximo sequer pensar.
+
+36
+00:02:37,237 --> 00:02:40,544
+Imagina dois bots com a mira um no outro, no mesmo quadro.
+
+37
+00:02:40,844 --> 00:02:43,361
+O cliente zero pensa, atira e acerta.
+
+38
+00:02:43,661 --> 00:02:46,541
+Quando chega a vez do cliente um... ele já está morto.
+
+39
+00:02:46,841 --> 00:02:51,279
+Os dois viram o inimigo ao mesmo tempo. Mas só um chegou a apertar o gatilho.
+
+40
+00:02:52,279 --> 00:02:55,713
+Mas correlação não é prova. Então eu modifiquei a engine.
+
+41
+00:02:56,013 --> 00:02:59,469
+Normalmente, o primeiro bot a entrar ganha a vaga zero.
+
+42
+00:02:59,769 --> 00:03:03,716
+Eu inverti: agora o primeiro a entrar ganha a última vaga, a sete.
+
+43
+00:03:04,716 --> 00:03:08,108
+Se a vantagem fosse de quem entra primeiro, nada mudaria.
+
+44
+00:03:08,408 --> 00:03:11,245
+Se fosse do número da vaga, ela tinha que inverter.
+
+45
+00:03:11,545 --> 00:03:18,031
+E inverteu. Os mesmos gêmeos, oitenta duelos: quem entrou primeiro passou a vencer só quarenta e um por cento.
+
+46
+00:03:18,331 --> 00:03:21,488
+Não é sobre chegar primeiro. É sobre ter o número menor.
+
+47
+00:03:22,488 --> 00:03:25,240
+Com isso, eu refiz o torneio do jeito certo:
+
+48
+00:03:25,540 --> 00:03:31,748
+cada par jogando duas vezes, uma com cada bot na vaga zero. Mil seiscentos e cinquenta e seis duelos.
+
+49
+00:03:32,048 --> 00:03:34,523
+E o ranking real é bem menos glamuroso.
+
+50
+00:03:34,823 --> 00:03:41,223
+Os dez primeiros ficaram entre cinquenta e sete e cinquenta e nove por cento, com margem de erro de oito pontos.
+
+51
+00:03:41,523 --> 00:03:44,019
+Empate técnico. Não existe um campeão.
+
+52
+00:03:45,019 --> 00:03:47,408
+Agora, o número que mais me impressionou.
+
+53
+00:03:47,708 --> 00:03:51,825
+Quando um dos seis piores bots pega a vaga zero contra um dos dez melhores,
+
+54
+00:03:52,125 --> 00:03:55,880
+ele vence quarenta e nove por cento das vezes. Cara ou coroa.
+
+55
+00:03:56,180 --> 00:03:59,700
+A vaga apaga toda a diferença de habilidade entre eles.
+
+56
+00:04:00,700 --> 00:04:02,791
+E por que alguns bots são piores?
+
+57
+00:04:03,091 --> 00:04:07,507
+No nível quatro, todos têm a mira no máximo. O que muda é a personalidade:
+
+58
+00:04:07,807 --> 00:04:11,625
+o quanto pulam, o quanto se agacham, o quanto ficam parados esperando.
+
+59
+00:04:11,925 --> 00:04:14,827
+E nenhum desses traços explicou bem o resultado.
+
+60
+00:04:15,127 --> 00:04:18,327
+Até o Sarge, o rosto do jogo, ficou em vigésimo lugar.
+
+61
+00:04:19,327 --> 00:04:24,105
+No fim, o fator que mais decide um duelo entre esses bots não é a personalidade.
+
+62
+00:04:24,405 --> 00:04:29,781
+É um detalhe de um quadro, dentro de um laço de repetição, escrito há mais de vinte e cinco anos.
+
+63
+00:04:30,081 --> 00:04:33,964
+A vaga zero venceu setenta e dois por cento de todos os duelos.
+
+64
+00:04:34,964 --> 00:04:37,887
+Todo o código está no GitHub, link na descrição:
+
+65
+00:04:38,187 --> 00:04:42,987
+o torneio, o teste dos gêmeos e a modificação na engine. Dá pra repetir tudo.
+
+66
+00:04:43,287 --> 00:04:48,236
+E no próximo vídeo: um bot no nível cinco contra três bots no nível um. Quem vence?
+
+67
+00:04:48,536 --> 00:04:50,157
+Se inscreve pra não perder.
+
