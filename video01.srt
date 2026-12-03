@@ -1,0 +1,372 @@
+1
+00:00:00,000 --> 00:00:01,771
+Esse bot acabou de morrer.
+
+2
+00:00:02,071 --> 00:00:03,649
+Ninguém atirou nele.
+
+3
+00:00:03,949 --> 00:00:06,189
+Ele simplesmente... pulou na lava.
+
+4
+00:00:07,189 --> 00:00:08,341
+E não foi azar.
+
+5
+00:00:08,641 --> 00:00:12,823
+Eu coloquei bots pra lutar por quatro horas seguidas, contei cada morte...
+
+6
+00:00:13,123 --> 00:00:16,771
+e, em um dos mapas, a lava matou mais do que qualquer arma do jogo.
+
+7
+00:00:17,071 --> 00:00:19,076
+Mais até do que o lança-foguete.
+
+8
+00:00:20,076 --> 00:00:22,017
+Então eu fui descobrir por quê.
+
+9
+00:00:22,317 --> 00:00:27,651
+Abri o código da inteligência artificial desses bots, escrito há mais de vinte e cinco anos...
+
+10
+00:00:27,951 --> 00:00:30,617
+e achei o ponto exato onde eles ficam cegos.
+
+11
+00:00:31,617 --> 00:00:33,217
+Primeiro, o laboratório.
+
+12
+00:00:33,517 --> 00:00:40,813
+O jogo aqui é o OpenArena: um jogo gratuito e de código aberto, feito em cima da engine do Quake 3, o ioquake3.
+
+13
+00:00:41,113 --> 00:00:45,615
+A id Software liberou o código da engine do Quake 3 em dois mil e cinco,
+
+14
+00:00:45,915 --> 00:00:48,709
+e é isso que me deixa abrir tudo, mexer e medir.
+
+15
+00:00:49,709 --> 00:00:52,120
+Eu não joguei nenhuma dessas partidas.
+
+16
+00:00:52,420 --> 00:00:56,516
+Escrevi um script que sobe vários servidores ao mesmo tempo, sem tela,
+
+17
+00:00:56,816 --> 00:01:01,531
+cada um com seis bots no nível de dificuldade quatro, lutando por dez minutos.
+
+18
+00:01:01,831 --> 00:01:04,156
+Oito mapas, três partidas em cada.
+
+19
+00:01:04,456 --> 00:01:08,680
+Vinte e quatro partidas. Quatro horas de jogo. Rodaram em três minutos.
+
+20
+00:01:09,680 --> 00:01:12,133
+Só que, no primeiro teste, deu tudo errado.
+
+21
+00:01:12,433 --> 00:01:15,207
+Pra rodar rápido, eu acelerei o tempo do jogo,
+
+22
+00:01:15,507 --> 00:01:19,496
+e de repente noventa e cinco por cento das mortes eram na lava.
+
+23
+00:01:19,796 --> 00:01:22,207
+Parecia uma grande descoberta. Não era.
+
+24
+00:01:23,207 --> 00:01:28,263
+Acelerar o tempo sem acelerar o servidor faz cada quadro pular meio segundo de jogo.
+
+25
+00:01:28,563 --> 00:01:31,421
+O bot fica praticamente de olhos fechados.
+
+26
+00:01:31,721 --> 00:01:36,201
+A correção foi aumentar os quadros por segundo do servidor na mesma proporção.
+
+27
+00:01:36,501 --> 00:01:40,789
+Aí sim, os números bateram com os de uma partida em velocidade normal.
+
+28
+00:01:41,789 --> 00:01:44,307
+Cinco mil setecentas e noventa mortes.
+
+29
+00:01:44,607 --> 00:01:49,727
+A arma mais mortal, com folga: o lança-foguete, com trinta por cento de todas as mortes.
+
+30
+00:01:50,027 --> 00:01:53,867
+Depois a escopeta, com dezenove, e a metralhadora, com dezessete.
+
+31
+00:01:54,167 --> 00:01:57,217
+E lá embaixo, em laranja, a lava: cinco por cento.
+
+32
+00:01:57,517 --> 00:02:00,184
+Parece pouco... até você separar por mapa.
+
+33
+00:02:01,184 --> 00:02:04,427
+Em sete dos oito mapas, a lava é praticamente zero.
+
+34
+00:02:04,727 --> 00:02:09,527
+Mas num mapa, o oa_dm4, ela responde por trinta e um por cento das mortes.
+
+35
+00:02:09,827 --> 00:02:14,755
+Trezentas e uma mortes na lava, contra duzentas e sessenta e cinco do lança-foguete.
+
+36
+00:02:15,055 --> 00:02:18,297
+Nesse mapa, o maior assassino não é um jogador. É o chão.
+
+37
+00:02:19,297 --> 00:02:22,028
+O registro do jogo só diz quem morreu e como.
+
+38
+00:02:22,328 --> 00:02:27,128
+Pra saber o porquê, eu precisava ver o que acontece nos segundos antes de cada queda.
+
+39
+00:02:27,428 --> 00:02:29,348
+Então eu modifiquei a engine:
+
+40
+00:02:29,648 --> 00:02:35,472
+a cada cinquenta milissegundos, ela passa a gravar a posição, a velocidade e a vida de cada bot.
+
+41
+00:02:36,472 --> 00:02:38,541
+E o primeiro resultado foi lindo:
+
+42
+00:02:38,841 --> 00:02:43,321
+noventa e cinco por cento dos bots tinham levado dano logo antes de cair.
+
+43
+00:02:43,621 --> 00:02:46,757
+Caso encerrado: eles eram empurrados por explosões.
+
+44
+00:02:47,057 --> 00:02:47,889
+Só que não.
+
+45
+00:02:48,189 --> 00:02:52,947
+Eu estava testando a lava no centro do corpo do bot, e os pés tocam a lava antes.
+
+46
+00:02:53,247 --> 00:02:57,513
+Aquele dano era a própria lava queimando. Corrigi pra medir na sola do pé.
+
+47
+00:02:58,513 --> 00:03:02,055
+E mesmo corrigido, faltava uma pergunta: comparado com o quê?
+
+48
+00:03:02,355 --> 00:03:05,149
+Num mata-mata, todo mundo leva tiro o tempo todo.
+
+49
+00:03:05,449 --> 00:03:11,017
+Em um momento qualquer da partida, trinta e nove por cento dos bots tinham acabado de levar dano.
+
+50
+00:03:11,317 --> 00:03:13,920
+Antes de cair na lava, cinquenta e oito.
+
+51
+00:03:14,220 --> 00:03:17,505
+Levar tiro aumenta a chance, sim. Mas não explica tudo.
+
+52
+00:03:18,505 --> 00:03:19,849
+Segunda suspeita.
+
+53
+00:03:20,149 --> 00:03:25,227
+No código da IA, cada bot tem uma personalidade, e um dos traços se chama jumper:
+
+54
+00:03:25,527 --> 00:03:27,767
+o quanto ele pula pra desviar de tiro.
+
+55
+00:03:28,067 --> 00:03:31,501
+No nível quatro, ele fica entre noventa e cem por cento.
+
+56
+00:03:31,801 --> 00:03:36,068
+Faz sentido: um bot pulando a cada segundo, ao lado de um poço de lava.
+
+57
+00:03:37,068 --> 00:03:42,039
+Então eu fiz um teste A/B: as mesmas partidas, com o pulo de combate desligado.
+
+58
+00:03:42,339 --> 00:03:44,920
+Os bots pularam setenta por cento menos.
+
+59
+00:03:45,220 --> 00:03:50,255
+E as mortes na lava caíram... de vinte e seis pra vinte e dois por cento. Quase nada.
+
+60
+00:03:50,555 --> 00:03:52,325
+Eu estava errado de novo.
+
+61
+00:03:53,325 --> 00:03:58,253
+Então eu parei de chutar e classifiquei cada uma das setecentas e vinte e cinco quedas
+
+62
+00:03:58,553 --> 00:04:00,580
+pelo jeito que o bot saiu do chão.
+
+63
+00:04:00,880 --> 00:04:04,848
+Um terço foi arremessado por explosão. Quarenta por cento pularam.
+
+64
+00:04:05,148 --> 00:04:09,969
+E um quarto... simplesmente saiu andando da borda, sem pular e sem levar tiro nenhum.
+
+65
+00:04:10,969 --> 00:04:13,231
+E aí apareceu um número que muda tudo:
+
+66
+00:04:13,531 --> 00:04:17,499
+a passarela fica só setenta unidades acima da lava. É um degrau.
+
+67
+00:04:18,499 --> 00:04:22,317
+Esse é o trecho do código que decide se o bot pode dar um passo.
+
+68
+00:04:22,617 --> 00:04:26,457
+Antes de andar, ele simula o movimento pra ver se vai cair na lava.
+
+69
+00:04:26,757 --> 00:04:29,616
+Ele simula dois quadros de um décimo de segundo.
+
+70
+00:04:29,916 --> 00:04:32,860
+Ou seja, olha dois décimos de segundo pro futuro.
+
+71
+00:04:33,860 --> 00:04:39,961
+Só que cair setenta unidades, com a gravidade desse jogo, leva uns quarenta e dois centésimos de segundo.
+
+72
+00:04:40,261 --> 00:04:43,803
+A simulação termina com o bot ainda no ar, acima da lava.
+
+73
+00:04:44,103 --> 00:04:46,513
+Ela não vê lava nenhuma e diz: pode ir.
+
+74
+00:04:46,813 --> 00:04:51,741
+O bot olha pro chão por dois décimos de segundo, conclui que está tudo bem... e cai.
+
+75
+00:04:52,741 --> 00:04:58,565
+Pra provar, eu mudei a simulação pra seis quadros, seis décimos de segundo, e rodei tudo de novo.
+
+76
+00:04:58,865 --> 00:05:02,791
+As quedas de quem saiu andando da borda caíram quase pela metade:
+
+77
+00:05:03,091 --> 00:05:05,843
+de cento e oitenta e duas pra noventa e sete.
+
+78
+00:05:06,143 --> 00:05:07,657
+Achamos o ponto cego.
+
+79
+00:05:08,657 --> 00:05:12,903
+E os pulos? Eu marquei na engine cada linha de código que manda um bot pular.
+
+80
+00:05:13,203 --> 00:05:18,045
+Os pulos de combate são muitos, mas quase nunca dão errado: um vírgula um por cento.
+
+81
+00:05:18,345 --> 00:05:22,591
+Já os pulos que a IA planeja pra descer do andar de cima até a passarela...
+
+82
+00:05:22,891 --> 00:05:25,408
+um em cada oito erra e termina na lava.
+
+83
+00:05:26,408 --> 00:05:29,992
+Então, por que os bots se jogam na lava? Não é um motivo só.
+
+84
+00:05:30,292 --> 00:05:35,711
+Um terço é jogo legítimo: foguete empurrando gente de uma passarela estreita sobre a lava,
+
+85
+00:05:36,011 --> 00:05:39,189
+que é exatamente o que o mapa foi desenhado pra fazer.
+
+86
+00:05:39,489 --> 00:05:43,137
+Mas outra parte é um ponto cego de dois décimos de segundo,
+
+87
+00:05:43,437 --> 00:05:47,149
+no código de movimento dos bots, que veio da engine do Quake 3.
+
+88
+00:05:48,149 --> 00:05:52,224
+Todo o código deste vídeo está aberto no GitHub, link na descrição:
+
+89
+00:05:52,524 --> 00:05:56,897
+os scripts que rodam as partidas, a modificação na engine e as análises.
+
+90
+00:05:57,197 --> 00:06:00,099
+Dá pra repetir o experimento no seu computador.
+
+91
+00:06:01,099 --> 00:06:05,728
+E ainda sobrou uma pergunta: por que um em cada oito pulos de rota erra a passarela?
+
+92
+00:06:06,028 --> 00:06:08,396
+Se você quiser esse vídeo, comenta aqui.
+
+93
+00:06:08,696 --> 00:06:12,792
+E se inscreve, porque eu ainda tenho muita coisa pra medir dentro desse jogo.
+
