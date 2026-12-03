@@ -38,4 +38,4 @@ Depois do envio, pode apagar o branch `envio-NN`.
   Você muda pra público no Studio (um clique). Pra tirar a trava: formulário de auditoria
   da YouTube API ("YouTube API Services - Audit and Quota Extension Form").
 - Miniatura personalizada exige o canal verificado por telefone (youtube.com/verify).
-- Cota grátis: 10.000 unidades/dia; um envio usa ~1.650. Dá ~6 vídeos por dia.
+- Cota grátis: 10.000 unidades/dia; um envio completo (vídeo + miniatura + legenda) usa ~2.050. Dá 4 vídeos por dia.
