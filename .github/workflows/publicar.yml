@@ -1,0 +1,33 @@
+# Envia um vídeo pro YouTube (sempre como privado).
+# Os arquivos ficam num release "video-NN" deste repositório.
+# Segredos do repositório: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
+name: publicar no YouTube
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "número do vídeo (ex.: 02)"
+        required: true
+      agendar:
+        description: "opcional: data de publicação automática (ex.: 2026-12-05T18:00:00-03:00)"
+        required: false
+permissions:
+  contents: read
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install google-api-python-client google-auth
+      - name: baixar os arquivos do release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VIDEO: ${{ inputs.video }}
+        run: gh release download "video-$VIDEO" --dir envio
+      - name: enviar
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          AGENDAR: ${{ inputs.agendar }}
+        run: python3 publicar/publicar.py envio ${AGENDAR:+--agendar "$AGENDAR"}
